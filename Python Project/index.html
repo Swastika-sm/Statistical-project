@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistical Utility</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #f6f6f6;
+      color: #222222;
+      margin: 0;
+      padding: 40px 16px;
+    }
+
+    .container {
+      max-width: 460px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border: 1px solid #dddddd;
+      padding: 24px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0 0 8px 0;
+    }
+
+    p.subtitle {
+      font-size: 14px;
+      color: #555555;
+      margin: 0 0 20px 0;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      font-size: 14px;
+      border: 1px solid #cccccc;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #555555;
+    }
+
+    button {
+      padding: 9px 16px;
+      font-size: 14px;
+      background-color: #222222;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #444444;
+    }
+
+    .results {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #eeeeee;
+      font-size: 15px;
+      display: none;
+    }
+
+    .result-row {
+      margin-bottom: 6px;
+    }
+
+    .error {
+      margin-top: 14px;
+      color: #b00020;
+      font-size: 14px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Statistical Utility</h1>
+    <p class="subtitle">Calculate mean and standard deviation from a list of numbers.</p>
+
+    <form id="stats-form">
+      <label for="numbers-input">Numbers (separated by commas or spaces)</label>
+      <input
+        type="text"
+        id="numbers-input"
+        name="numbers"
+        placeholder="e.g. 10, 20, 30, 40"
+        autocomplete="off"
+      >
+      <button type="submit">Calculate</button>
+    </form>
+
+    <div id="error-box" class="error"></div>
+
+    <div id="results-box" class="results">
+      <div class="result-row"><strong>Mean:</strong> <span id="mean-value"></span></div>
+      <div class="result-row"><strong>Standard Deviation:</strong> <span id="std-value"></span></div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("stats-form");
+    const input = document.getElementById("numbers-input");
+    const errorBox = document.getElementById("error-box");
+    const resultsBox = document.getElementById("results-box");
+    const meanValue = document.getElementById("mean-value");
+    const stdValue = document.getElementById("std-value");
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      errorBox.style.display = "none";
+      resultsBox.style.display = "none";
+
+      try {
+        const response = await fetch("/calculate", {
+          method: "POST",
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+          body: input.value
+        });
+
+        const text = await response.text();
+        const parts = text.split("|");
+
+        if (parts[0] === "OK" && parts.length === 3) {
+          meanValue.textContent = parts[1];
+          stdValue.textContent = parts[2];
+          resultsBox.style.display = "block";
+        } else {
+          errorBox.textContent = parts[1] || "Unable to calculate statistics.";
+          errorBox.style.display = "block";
+        }
+      } catch (err) {
+        errorBox.textContent = "Could not connect to the Python backend.";
+        errorBox.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>
